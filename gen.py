@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'too
 import png  # noqa: E402
 import blackstone  # noqa: E402
 import cull  # noqa: E402
+import families  # noqa: E402
 # Chipped's blackstone (and gilded blackstone), darkened into Programmer Art Continuation's.
 BLACKSTONE = re.compile(r'(gilded_)?blackstone_\d+$')
 # Chipped's basalt, brought onto the pack's basalt the same way.
@@ -831,6 +832,9 @@ for alt, into in ALT_STONES:
     g = groups[key]
     g.insert(1 if g[0].startswith('minecraft:') else 0, alt)
     alt_ids.add(alt)
+
+# ---- Vanilla families joined: smooth basalt chisels into basalt, mossy cobblestone into cobblestone, ...
+families.join_families(groups, group_order, families.FAMILIES)
 
 # ---- Each group's item tag (`#chipped:group/<group>`), for the crafting recipes below --------------
 # 0.5.0 also cut every block of a group from that tag in the stonecutter. 0.5.1 drops those recipes:

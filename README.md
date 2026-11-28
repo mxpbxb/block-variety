@@ -63,6 +63,14 @@ and why):
   (nether sprouts, crimson and warped roots and fungi, lily pads, cobwebs, vines, sponge, melon)
   by three quarters.
 - The creeper-face stamp is cut from every group that has it (23 groups' 23rd block, and bricks' 84th).
+- A vanilla block's family is one group, so the chisel turns its vanilla variants into one another
+  as well as into the variants (tools/families.py): cobblestone and mossy cobblestone; stone,
+  smooth stone and the stone bricks (mossy, cracked, chiseled); basalt, polished and smooth basalt;
+  deepslate, cobbled and polished deepslate and its bricks, tiles and chiseled block; blackstone and
+  the polished blackstone blocks; sandstone and red sandstone with their smooth, cut and chiseled
+  kinds; andesite, diorite and granite with their polished kinds; tuff and its polished, brick and
+  chiseled blocks; the quartz blocks; nether bricks (cracked, chiseled); prismarine and prismarine
+  bricks; purpur block and pillar; end stone and end stone bricks.
 
 ## Chipped 1.18.2
 
