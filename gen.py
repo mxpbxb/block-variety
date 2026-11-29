@@ -34,7 +34,7 @@ CHIPPED, CHISEL, VANILLA, OUT = sys.argv[1:5]
 # its blocks of vanilla blocks that Chipped 1.18.1 gave nothing to.
 CHIPPED2 = sys.argv[7] if len(sys.argv) > 7 else None
 PA2 = sys.argv[8] if len(sys.argv) > 8 else None
-VERSION = "0.5.3"
+VERSION = "0.5.4"
 DIRS = ['down', 'up', 'north', 'south', 'west', 'east']
 COLORS = {'black': 'black', 'blue': 'blue', 'brown': 'brown', 'cyan': 'cyan', 'gray': 'gray', 'green': 'green',
           'lightblue': 'light_blue', 'light_blue': 'light_blue', 'lightgray': 'light_gray', 'light_gray': 'light_gray',
@@ -917,7 +917,7 @@ for wood in ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'crimson'
                    'pattern': ['PGP', 'G G', 'PGP']}, 4))
     CRAFTS.append(('%s_wood_glass_pane_1' % wood, {'type': 'minecraft:crafting_shaped',
                    'key': {'G': ing('G:%s_wood_glass_1' % wood)}, 'pattern': ['GGG', 'GGG']}, 16))
-# The transparent scaffold, climbed like a ladder (the native part's `scaffold-climb`): a hollow ring of iron bars.
+# The transparent scaffold: a hollow ring of iron bars.
 CRAFTS.append(('chisel_technical_scaffoldtransparent', {'type': 'minecraft:crafting_shaped',
                'key': {'A': 'minecraft:iron_bars'}, 'pattern': ['AAA', 'A A', 'AAA']}, 4))
 crafted = set()
@@ -962,6 +962,12 @@ if frames:
 lang['itemGroup.chipped.chipped'] = 'Chipped'
 lang['itemGroup.chipped.chisel'] = 'Chisel'
 wjson('assets/chipped/lang/en_us.json', lang)
+# The transparent scaffold is scaffolding with no height limit: nothing collides with it and it needs no
+# support, and the climbable tag lets a player inside it climb as on a ladder.
+wjson('data/chipped/horizon/block/chisel_technical_scaffoldtransparent.json',
+      {'template': 'minecraft:stone', 'item': True, 'properties': {'occludes': False},
+       'collision_shapes': {'default': []}})
+out_tags['block'].setdefault('climbable', []).append('chipped:chisel_technical_scaffoldtransparent')
 for kind, tags in out_tags.items():
     for tag, values in tags.items():
         wjson('data/minecraft/tags/%s/%s.json' % (kind, tag), {'values': values})
