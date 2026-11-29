@@ -34,7 +34,7 @@ CHIPPED, CHISEL, VANILLA, OUT = sys.argv[1:5]
 # its blocks of vanilla blocks that Chipped 1.18.1 gave nothing to.
 CHIPPED2 = sys.argv[7] if len(sys.argv) > 7 else None
 PA2 = sys.argv[8] if len(sys.argv) > 8 else None
-VERSION = "0.5.4"
+VERSION = "0.5.5"
 DIRS = ['down', 'up', 'north', 'south', 'west', 'east']
 COLORS = {'black': 'black', 'blue': 'blue', 'brown': 'brown', 'cyan': 'cyan', 'gray': 'gray', 'green': 'green',
           'lightblue': 'light_blue', 'light_blue': 'light_blue', 'lightgray': 'light_gray', 'light_gray': 'light_gray',
@@ -116,7 +116,9 @@ def block(bid, template, group, name, tab, item=True, standing=None):
     drop = full if item else standing
     loot_file = os.path.join(VLOOT, src_t.split(':')[1] + '.json')
     if os.path.exists(loot_file):
-        loot = swap(load(loot_file), {template: drop, src_t: drop})
+        # Stone's table gives cobblestone without silk touch; a block made on stone's template drops itself.
+        extra = {'minecraft:cobblestone': drop} if src_t == 'minecraft:stone' else {}
+        loot = swap(load(loot_file), {template: drop, src_t: drop, **extra})
         loot['random_sequence'] = 'chipped:blocks/' + bid
         wjson('data/chipped/loot_table/blocks/%s.json' % bid, loot)
     for tag in BLOCK_TAGS.get(template, []):
@@ -963,11 +965,12 @@ lang['itemGroup.chipped.chipped'] = 'Chipped'
 lang['itemGroup.chipped.chisel'] = 'Chisel'
 wjson('assets/chipped/lang/en_us.json', lang)
 # The transparent scaffold is scaffolding with no height limit: nothing collides with it and it needs no
-# support, and the climbable tag lets a player inside it climb as on a ladder.
+# support; the native part's scaffold-climb holds a player in it still, up when jumping, down when sneaking.
+# It breaks as scaffolding does: at once, by hand, with scaffolding's sounds.
+SCAFFOLD_BREAK = {'hardness': 0.0, 'requires_tool': False, 'sounds': 'minecraft:scaffolding'}
 wjson('data/chipped/horizon/block/chisel_technical_scaffoldtransparent.json',
-      {'template': 'minecraft:stone', 'item': True, 'properties': {'occludes': False},
+      {'template': 'minecraft:stone', 'item': True, 'properties': {'occludes': False, **SCAFFOLD_BREAK},
        'collision_shapes': {'default': []}})
-out_tags['block'].setdefault('climbable', []).append('chipped:chisel_technical_scaffoldtransparent')
 for kind, tags in out_tags.items():
     for tag, values in tags.items():
         wjson('data/minecraft/tags/%s/%s.json' % (kind, tag), {'values': values})

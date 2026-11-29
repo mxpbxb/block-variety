@@ -75,8 +75,9 @@ and why):
   ladder hung on them: push against one to go up, sneak to hold on (the native part's scaffold-climb
   mixin).
 - The transparent scaffold (Factory Block (Scaffoldtransparent)) works as scaffolding with no height
-  limit: walk into it and climb inside it, and it needs no support, so it never falls. It is crafted
-  from eight iron bars around an empty middle (4).
+  limit: walk into it, and inside it or on top of it you stay where you are; jump to go up, sneak to go
+  down. It needs no support, so it never falls, and breaks at once by hand, as scaffolding does. It is
+  crafted from eight iron bars around an empty middle (4).
 
 ## Chipped 1.18.2
 
