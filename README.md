@@ -71,6 +71,9 @@ and why):
   kinds; andesite, diorite and granite with their polished kinds; tuff and its polished, brick and
   chiseled blocks; the quartz blocks; nether bricks (cracked, chiseled); prismarine and prismarine
   bricks; purpur block and pillar; end stone and end stone bricks.
+- The transparent scaffold (Factory Block (Scaffoldtransparent)) is climbed like a ladder, from beside
+  it: it stays solid, so it can't be walked into as vanilla scaffolding can (the native part's
+  scaffold-climb mixin). It is crafted from eight iron bars around an empty middle (4).
 
 ## Chipped 1.18.2
 

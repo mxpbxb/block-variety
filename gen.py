@@ -34,7 +34,7 @@ CHIPPED, CHISEL, VANILLA, OUT = sys.argv[1:5]
 # its blocks of vanilla blocks that Chipped 1.18.1 gave nothing to.
 CHIPPED2 = sys.argv[7] if len(sys.argv) > 7 else None
 PA2 = sys.argv[8] if len(sys.argv) > 8 else None
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 DIRS = ['down', 'up', 'north', 'south', 'west', 'east']
 COLORS = {'black': 'black', 'blue': 'blue', 'brown': 'brown', 'cyan': 'cyan', 'gray': 'gray', 'green': 'green',
           'lightblue': 'light_blue', 'light_blue': 'light_blue', 'lightgray': 'light_gray', 'light_gray': 'light_gray',
@@ -917,6 +917,9 @@ for wood in ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'crimson'
                    'pattern': ['PGP', 'G G', 'PGP']}, 4))
     CRAFTS.append(('%s_wood_glass_pane_1' % wood, {'type': 'minecraft:crafting_shaped',
                    'key': {'G': ing('G:%s_wood_glass_1' % wood)}, 'pattern': ['GGG', 'GGG']}, 16))
+# The transparent scaffold, climbed like a ladder (the native part's `scaffold-climb`): a hollow ring of iron bars.
+CRAFTS.append(('chisel_technical_scaffoldtransparent', {'type': 'minecraft:crafting_shaped',
+               'key': {'A': 'minecraft:iron_bars'}, 'pattern': ['AAA', 'A A', 'AAA']}, 4))
 crafted = set()
 for out, recipe, count in CRAFTS:
     b = 'chipped:' + out
