@@ -34,7 +34,7 @@ CHIPPED, CHISEL, VANILLA, OUT = sys.argv[1:5]
 # its blocks of vanilla blocks that Chipped 1.18.1 gave nothing to.
 CHIPPED2 = sys.argv[7] if len(sys.argv) > 7 else None
 PA2 = sys.argv[8] if len(sys.argv) > 8 else None
-VERSION = "0.5.5"
+VERSION = "0.5.6"
 DIRS = ['down', 'up', 'north', 'south', 'west', 'east']
 COLORS = {'black': 'black', 'blue': 'blue', 'brown': 'brown', 'cyan': 'cyan', 'gray': 'gray', 'green': 'green',
           'lightblue': 'light_blue', 'light_blue': 'light_blue', 'lightgray': 'light_gray', 'light_gray': 'light_gray',
@@ -181,6 +181,60 @@ def copy_chipped_model(ref, ca=None, pa=None):
                         out = os.path.join(OUT, 'assets/chipped/textures', tp + ext)
                         im = cull.deshine(png.read(out))
                         png.write(out, cull.nails(im) if cull.NAILS.fullmatch(tp.split('/')[-1]) else im)
+
+def chipped_missing(state, ca, pa, extra=()):
+    """The first model or texture a 1.18.2 block's blockstate needs that neither jar has (Chipped
+    1.18.2 shipped logs 12 to 22 with models but no textures), else None."""
+    seen = set()
+    todo = list(models_in(state)) + list(extra)
+    while todo:
+        ref = todo.pop()
+        if not ref.startswith('chipped:') or ref in seen:
+            continue
+        seen.add(ref)
+        path = ref.split(':', 1)[1]
+        src = os.path.join(ca, 'models', path + '.json')
+        if not os.path.isfile(src):
+            return 'model ' + path
+        m = load(src)
+        if 'parent' in m:
+            todo.append(m['parent'])
+        for tex in m.get('textures', {}).values():
+            if tex.startswith('chipped:'):
+                tp = tex.split(':', 1)[1] + '.png'
+                if not os.path.exists(os.path.join(ca, 'textures', tp)) and not (pa and os.path.exists(os.path.join(pa, 'textures', tp))):
+                    return 'texture ' + tp
+    return None
+
+OLD_DOOR = {'minecraft:block/door_bottom', 'minecraft:block/door_bottom_rh', 'minecraft:block/door_top', 'minecraft:block/door_top_rh'}
+
+def modern_door(state):
+    """Chipped 1.18.2's doors use 1.18's door parents (door_bottom, door_bottom_rh, ...), which 26.3
+    no longer has: give each door the eight models of 26.3's doors (door_<half>_<hinge>[_open]) and
+    point its blockstate at them, keeping the rotations (26.3's are the same)."""
+    variants = state.get('variants', {})
+    old = set()
+    for key, v in variants.items():
+        ref = v.get('model', '')
+        path = ref.split(':', 1)[1] if ':' in ref else ref
+        src = os.path.join(OUT, 'assets/chipped/models', path + '.json')
+        if not ref.startswith('chipped:') or not os.path.isfile(src):
+            return
+        m = load(src)
+        if m.get('parent') not in OLD_DOOR:
+            return
+        p = dict(kv.split('=') for kv in key.split(','))
+        half = 'bottom' if p['half'] == 'lower' else 'top'
+        name = '%s_%s%s' % (half, p['hinge'], '_open' if p['open'] == 'true' else '')
+        d = os.path.dirname(path)
+        stem = re.sub(r'_(bottom|top)(_hinge)?$', '', os.path.basename(path))
+        new = '%s/%s_%s' % (d, stem, name) if d else '%s_%s' % (stem, name)
+        wjson('assets/chipped/models/%s.json' % new, {'parent': 'minecraft:block/door_' + name, 'textures': m['textures']})
+        v['model'] = 'chipped:' + new
+        old.add(src)
+    for src in old:
+        if os.path.exists(src):
+            os.remove(src)
 
 def models_in(state):
     found = []
@@ -629,6 +683,10 @@ if CHIPPED2:
             continue
         state = load(os.path.join(CA2, 'blockstates', f))
         im = os.path.join(CA2, 'models/item', bid + '.json')
+        miss = chipped_missing(state, CA2, PAA, ['chipped:item/' + bid] if os.path.exists(im) else [])
+        if miss and miss.startswith('texture'):
+            left_out('chipped 1.18.2: missing texture', '%s (%s)' % (bid, os.path.basename(miss)))
+            continue
         try:
             for ref in models_in(state):
                 copy_chipped_model(ref, CA2, PAA)
@@ -637,6 +695,7 @@ if CHIPPED2:
         except FileNotFoundError as e:
             left_out('chipped 1.18.2: missing model', '%s (%s)' % (bid, os.path.basename(str(e))))
             continue
+        modern_door(state)
         wjson('assets/chipped/blockstates/%s.json' % bid, state)
         item = template not in WALL
         if item:
