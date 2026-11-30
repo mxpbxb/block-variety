@@ -88,6 +88,11 @@ blocks (stone, blackstone and so on) gets none of 1.18.2's. Their textures are C
 recoloured to Programmer Art Continuation (`jars/pa1182`, by its `Recolor.java`: each family's
 lightness and colour matched to the pack's textures in CIELAB, then snapped to the pack's palette).
 
+Andesite, granite, netherrack and obsidian take the
+harsher Programmer Art Continuation look too: their Chipped 1.18.1 blocks use textures recoloured the
+same way (`jars/pa1181`), and they also get Chipped 1.18.2's blocks of theirs, numbered on from
+1.18.1's last (obsidian 21 to 89, for instance), leaving out any whose textures 1.18.1 already has.
+
 Chipped's blackstone and gilded blackstone are darkened into Programmer Art Continuation's
 blackstone (`tools/blackstone.py`): each pixel's lightness mapped onto the pack's, in its neutral
 grey, the gold left as it is. Chipped's and Chisel's basalt are brought onto the pack's basalt the
@@ -134,7 +139,7 @@ Install both:
 `gen.py` writes the content mod from the unpacked original jars and vanilla 26.3's data:
 
 ```
-python3 -I gen.py <Chipped 1.18.1 jar> <Chisel jar> <vanilla 26.3 data> content <Block Carpentry jar> <Trash Cans jar> <Chipped 1.18.2 jar> jars/pa1182
+python3 -I gen.py <Chipped 1.18.1 jar> <Chisel jar> <vanilla 26.3 data> content <Block Carpentry jar> <Trash Cans jar> <Chipped 1.18.2 jar> jars/pa1182 jars/pa1181
 cd content && cargo horizon-mod build
 cd ../native-sdk && cargo horizon-mod build
 ```
