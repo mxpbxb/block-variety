@@ -34,7 +34,7 @@ CHIPPED, CHISEL, VANILLA, OUT = sys.argv[1:5]
 # its blocks of vanilla blocks that Chipped 1.18.1 gave nothing to.
 CHIPPED2 = sys.argv[7] if len(sys.argv) > 7 else None
 PA2 = sys.argv[8] if len(sys.argv) > 8 else None
-VERSION = "0.5.6"
+VERSION = "0.5.7"
 DIRS = ['down', 'up', 'north', 'south', 'west', 'east']
 COLORS = {'black': 'black', 'blue': 'blue', 'brown': 'brown', 'cyan': 'cyan', 'gray': 'gray', 'green': 'green',
           'lightblue': 'light_blue', 'light_blue': 'light_blue', 'lightgray': 'light_gray', 'light_gray': 'light_gray',
@@ -290,7 +290,8 @@ for f in sorted(os.listdir(os.path.join(CA, 'blockstates')), key=lambda f: [int(
     item = template not in WALL
     if item:
         item_model(bid, 'chipped:item/' + bid if os.path.exists(im) else models_in(state)[0])
-    title = base.replace('_', ' ').title()
+    # Copper doesn't age, so there is no wax: Chipped's waxed copper is named as plain copper.
+    title = base.removeprefix('waxed_').replace('_', ' ').title()
     standing = None if item else 'chipped:' + bid.replace('wall_torch', 'torch')
     block(bid, template, group, '%s (Chipped %s)' % (title, n) if n else title, 'chipped', item, standing)
     chipped_groups.add(group)
@@ -701,7 +702,7 @@ if CHIPPED2:
         if item:
             item_model(bid, 'chipped:item/' + bid if os.path.exists(im) else models_in(state)[0])
         standing = None if item else 'chipped:' + bid.replace('wall_torch', 'torch')
-        block(bid, template, group, '%s (Chipped %s)' % (base.replace('_', ' ').title(), n), 'chipped', item, standing)
+        block(bid, template, group, '%s (Chipped %s)' % (base.removeprefix('waxed_').replace('_', ' ').title(), n), 'chipped', item, standing)
         report.setdefault('chipped_1182', 0)
         report['chipped_1182'] += 1
 
@@ -896,6 +897,27 @@ for alt, into in ALT_STONES:
 
 # ---- Vanilla families joined: smooth basalt chisels into basalt, mossy cobblestone into cobblestone, ...
 families.join_families(groups, group_order, families.FAMILIES)
+
+# ---- Copper: the native part stops it ageing, and honeycomb waxes nothing. Every stage of copper
+# chisels into every other, with Chipped's and Chisel's copper (made on the waxed template, so they
+# never age either); the vanilla waxed blocks are in no group.
+COPPER_STAGES = ['', 'exposed_', 'weathered_', 'oxidized_']
+copper_vanilla = []
+for s in COPPER_STAGES:
+    copper_vanilla += ['minecraft:' + (s + 'copper' if s else 'copper_block'), 'minecraft:%scut_copper' % s,
+                       'minecraft:%schiseled_copper' % s, 'minecraft:%scopper_grate' % s]
+copper_variants = []
+for s in COPPER_STAGES:
+    key = 'minecraft:waxed_' + (s + 'copper' if s else 'copper_block')
+    assert key in groups, key
+    copper_variants += [x for x in groups.pop(key) if not x.startswith('minecraft:')]
+    if s:
+        group_order.remove(key)
+    else:
+        group_order[group_order.index(key)] = 'minecraft:copper_block'
+clash = [b for k in group_order if k in groups for b in groups[k] if b in copper_vanilla]
+assert not clash, clash
+groups['minecraft:copper_block'] = copper_vanilla + copper_variants
 
 # ---- Each group's item tag (`#chipped:group/<group>`), for the crafting recipes below --------------
 # 0.5.0 also cut every block of a group from that tag in the stonecutter. 0.5.1 drops those recipes:

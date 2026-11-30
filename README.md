@@ -81,6 +81,10 @@ and why):
 - Every scaffold chisels into every other: vanilla scaffolding, the transparent one, the factory
   scaffold, the large one and the fifteen metal ones (each still chisels into the rest of its own
   group too). Build Tweaks makes them build sideways, as vanilla scaffolding does.
+- Copper never ages: it stays the stage it was placed at, and honeycomb doesn't wax a placed block. Every stage chisels
+  into every other instead: copper, exposed, weathered and oxidized blocks, cut, chiseled and grates, with
+  Chipped's and Chisel's copper. Chipped's copper used to be waxed copper; it keeps its ids, so blocks
+  already placed stay, but it is named as plain copper now.
 
 ## Chipped 1.18.2
 
