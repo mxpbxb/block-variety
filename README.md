@@ -78,6 +78,9 @@ and why):
   limit: walk into it, and inside it or on top of it you stay where you are; jump to go up, sneak to go
   down. It needs no support, so it never falls, and breaks at once by hand, as scaffolding does. It is
   crafted from eight iron bars around an empty middle (4).
+- Every scaffold chisels into every other: vanilla scaffolding, the transparent one, the factory
+  scaffold, the large one and the fifteen metal ones (each still chisels into the rest of its own
+  group too). Build Tweaks makes them build sideways, as vanilla scaffolding does.
 
 ## Chipped 1.18.2
 
