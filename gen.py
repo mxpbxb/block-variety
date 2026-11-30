@@ -34,6 +34,13 @@ CHIPPED, CHISEL, VANILLA, OUT = sys.argv[1:5]
 # its blocks of vanilla blocks that Chipped 1.18.1 gave nothing to.
 CHIPPED2 = sys.argv[7] if len(sys.argv) > 7 else None
 PA2 = sys.argv[8] if len(sys.argv) > 8 else None
+# Chipped 1.18.1's textures of the families whose Programmer Art Continuation recolour is harsh
+# (`jars/pa1181`, by the same Recolor.java): used in place of the 1.18.1 jar's.
+PA1 = sys.argv[9] if len(sys.argv) > 9 else None
+# Those families also take in Chipped 1.18.2's blocks of theirs (recoloured, from `jars/pa1182`), though
+# Chipped 1.18.1 has blocks of them: numbered on from 1.18.1's last, their models and textures under
+# `pa1182/`. A 1.18.2 block whose textures are all ones 1.18.1 already has is left out.
+HARSH = {'andesite', 'granite', 'netherrack', 'obsidian'}
 VERSION = "0.5.6"
 DIRS = ['down', 'up', 'north', 'south', 'west', 'east']
 COLORS = {'black': 'black', 'blue': 'blue', 'brown': 'brown', 'cyan': 'cyan', 'gray': 'gray', 'green': 'green',
@@ -144,24 +151,38 @@ def item_model(bid, model_ref):
 # ---- Chipped: kept as it is, its models and textures copied -----------------------------------
 CA = os.path.join(CHIPPED, 'assets/chipped')
 copied = set()
-# The groups Chipped 1.18.1 gave blocks to: Chipped 1.18.2 adds nothing to them.
+# The groups Chipped 1.18.1 gave blocks to: Chipped 1.18.2 adds nothing to them (but HARSH's).
 chipped_groups = set()
+PA1A = os.path.join(PA1, 'assets/chipped') if PA1 else None
+# Each base's last 1.18.1 number (1.18.2's blocks of a HARSH base are numbered on from it).
+last_1181 = {}
 
-def copy_chipped_model(ref, ca=None, pa=None):
+def renamed(ref, prefix):
+    """`chipped:a/b` as `chipped:<prefix>a/b` (other namespaces as they are)."""
+    return 'chipped:' + prefix + ref.split(':', 1)[1] if prefix and ref.startswith('chipped:') else ref
+
+
+def copy_chipped_model(ref, ca=None, pa=None, prefix=''):
     """A chipped model, its chipped parents and its chipped textures (from the jar's assets `ca`, a
-    texture from the recoloured assets `pa` instead where it has one)."""
+    texture from the recoloured assets `pa` instead where it has one), each written under `prefix`."""
     ca = ca or CA
-    if not ref.startswith('chipped:') or ref in copied:
+    if not ref.startswith('chipped:') or renamed(ref, prefix) in copied:
         return
-    copied.add(ref)
+    copied.add(renamed(ref, prefix))
     path = ref.split(':', 1)[1]
     src = os.path.join(ca, 'models', path + '.json')
     if not os.path.isfile(src):
         raise FileNotFoundError(src)
     m = load(src)
-    wjson('assets/chipped/models/%s.json' % path, m)
+    out_m = dict(m)
+    if prefix:
+        if 'parent' in out_m:
+            out_m['parent'] = renamed(out_m['parent'], prefix)
+        if 'textures' in out_m:
+            out_m['textures'] = {k: renamed(v, prefix) if not v.startswith('#') else v for k, v in out_m['textures'].items()}
+    wjson('assets/chipped/models/%s%s.json' % (prefix, path), out_m)
     if 'parent' in m:
-        copy_chipped_model(m['parent'], ca, pa)
+        copy_chipped_model(m['parent'], ca, pa, prefix)
     for tex in m.get('textures', {}).values():
         if tex.startswith('chipped:'):
             tp = tex.split(':', 1)[1]
@@ -170,15 +191,15 @@ def copy_chipped_model(ref, ca=None, pa=None):
                 if pa and os.path.exists(os.path.join(pa, 'textures', tp + ext)):
                     s = os.path.join(pa, 'textures', tp + ext)
                 if os.path.exists(s):
-                    copy(s, 'assets/chipped/textures/%s%s' % (tp, ext))
+                    copy(s, 'assets/chipped/textures/%s%s%s' % (prefix, tp, ext))
                     if ext == '.png' and BLACKSTONE.match(tp.split('/')[-1]):
-                        out = os.path.join(OUT, 'assets/chipped/textures', tp + ext)
+                        out = os.path.join(OUT, 'assets/chipped/textures', prefix + tp + ext)
                         png.write(out, blackstone.darken(png.read(out)))
                     elif ext == '.png' and BASALT.match(tp.split('/')[-1]):
-                        out = os.path.join(OUT, 'assets/chipped/textures', tp + ext)
+                        out = os.path.join(OUT, 'assets/chipped/textures', prefix + tp + ext)
                         png.write(out, blackstone.basalt(png.read(out)))
                     elif ext == '.png' and cull.DESHINE.fullmatch(tp.split('/')[-1]):
-                        out = os.path.join(OUT, 'assets/chipped/textures', tp + ext)
+                        out = os.path.join(OUT, 'assets/chipped/textures', prefix + tp + ext)
                         im = cull.deshine(png.read(out))
                         png.write(out, cull.nails(im) if cull.NAILS.fullmatch(tp.split('/')[-1]) else im)
 
@@ -280,9 +301,9 @@ for f in sorted(os.listdir(os.path.join(CA, 'blockstates')), key=lambda f: [int(
     im = os.path.join(CA, 'models/item', bid + '.json')
     try:
         for ref in models_in(state):
-            copy_chipped_model(ref)
+            copy_chipped_model(ref, CA, PA1A)
         if os.path.exists(im):
-            copy_chipped_model('chipped:item/' + bid)
+            copy_chipped_model('chipped:item/' + bid, CA, PA1A)
     except FileNotFoundError as e:
         left_out('chipped: missing model', '%s (%s)' % (bid, os.path.basename(str(e))))
         continue
@@ -294,6 +315,8 @@ for f in sorted(os.listdir(os.path.join(CA, 'blockstates')), key=lambda f: [int(
     standing = None if item else 'chipped:' + bid.replace('wall_torch', 'torch')
     block(bid, template, group, '%s (Chipped %s)' % (title, n) if n else title, 'chipped', item, standing)
     chipped_groups.add(group)
+    if n:
+        last_1181[base] = max(last_1181.get(base, 0), int(n))
 
 # ---- Chisel: each forge blockstate variant flattened into a plain model -----------------------
 XA = os.path.join(CHISEL, 'assets/chisel')
@@ -663,6 +686,40 @@ for state in states:
 if CHIPPED2:
     CA2 = os.path.join(CHIPPED2, 'assets/chipped')
     PAA = os.path.join(PA2, 'assets/chipped') if PA2 else None
+    next_n = {}
+
+    def tex_digests(state, ca, extra=()):
+        """The md5 of each chipped texture a blockstate's models use, read from `ca`."""
+        out, seen, todo = set(), set(), list(models_in(state)) + list(extra)
+        while todo:
+            ref = todo.pop()
+            if not ref.startswith('chipped:') or ref in seen:
+                continue
+            seen.add(ref)
+            src = os.path.join(ca, 'models', ref.split(':', 1)[1] + '.json')
+            if not os.path.isfile(src):
+                continue
+            m = load(src)
+            if 'parent' in m:
+                todo.append(m['parent'])
+            for tex in m.get('textures', {}).values():
+                if tex.startswith('chipped:'):
+                    tp = os.path.join(ca, 'textures', tex.split(':', 1)[1] + '.png')
+                    if os.path.exists(tp):
+                        with open(tp, 'rb') as fh:
+                            out.add(hashlib.md5(fh.read()).hexdigest())
+        return out
+
+    digests_1181 = set()
+    for root, _, files in os.walk(os.path.join(CA, 'textures')):
+        for fn in files:
+            if fn.endswith('.png'):
+                with open(os.path.join(root, fn), 'rb') as fh:
+                    digests_1181.add(hashlib.md5(fh.read()).hexdigest())
+
+    def same_as_1181(state, ca, im):
+        d = tex_digests(state, ca)
+        return bool(d) and d <= digests_1181
     for f in sorted(os.listdir(os.path.join(CA2, 'blockstates')), key=lambda f: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', f)]):
         bid = f[:-5]
         m = re.fullmatch(r'(.+)_(\d+)', bid)
@@ -673,35 +730,58 @@ if CHIPPED2:
             left_out('chipped 1.18.2: cut', '%s (%s)' % (bid, cull.CUT[bid]))
             continue
         template, group = chipped_family(base)
-        if group in chipped_groups:
+        harsh = group in chipped_groups and base in HARSH
+        if group in chipped_groups and not harsh:
             continue
         if not exists(template):
             left_out('chipped 1.18.2: no vanilla template', bid)
             continue
-        if os.path.exists(os.path.join(OUT, 'assets/chipped/blockstates', f)):
+        src_bid = bid
+        prefix = ''
+        if harsh:
+            # numbered on from 1.18.1's, its models and textures apart from 1.18.1's of the same names
+            next_n[base] = next_n.get(base, last_1181.get(base, 0)) + 1
+            n = str(next_n[base])
+            bid = '%s_%s' % (base, n)
+            prefix = 'pa1182/'
+        if os.path.exists(os.path.join(OUT, 'assets/chipped/blockstates', bid + '.json')):
             left_out('chipped 1.18.2: id taken', bid)
             continue
         state = load(os.path.join(CA2, 'blockstates', f))
-        im = os.path.join(CA2, 'models/item', bid + '.json')
-        miss = chipped_missing(state, CA2, PAA, ['chipped:item/' + bid] if os.path.exists(im) else [])
+        im = os.path.join(CA2, 'models/item', src_bid + '.json')
+        miss = chipped_missing(state, CA2, PAA, ['chipped:item/' + src_bid] if os.path.exists(im) else [])
         if miss and miss.startswith('texture'):
-            left_out('chipped 1.18.2: missing texture', '%s (%s)' % (bid, os.path.basename(miss)))
+            left_out('chipped 1.18.2: missing texture', '%s (%s)' % (src_bid, os.path.basename(miss)))
+            if harsh:
+                next_n[base] -= 1
+            continue
+        if harsh and same_as_1181(state, CA2, im):
+            left_out('chipped 1.18.2: same textures as a 1.18.1 block', src_bid)
+            next_n[base] -= 1
             continue
         try:
             for ref in models_in(state):
-                copy_chipped_model(ref, CA2, PAA)
+                copy_chipped_model(ref, CA2, PAA, prefix)
             if os.path.exists(im):
-                copy_chipped_model('chipped:item/' + bid, CA2, PAA)
+                copy_chipped_model('chipped:item/' + src_bid, CA2, PAA, prefix)
         except FileNotFoundError as e:
-            left_out('chipped 1.18.2: missing model', '%s (%s)' % (bid, os.path.basename(str(e))))
+            left_out('chipped 1.18.2: missing model', '%s (%s)' % (src_bid, os.path.basename(str(e))))
+            if harsh:
+                next_n[base] -= 1
             continue
+        if prefix:
+            state = swap(state, {r: renamed(r, prefix) for r in models_in(state)})
         modern_door(state)
         wjson('assets/chipped/blockstates/%s.json' % bid, state)
         item = template not in WALL
         if item:
-            item_model(bid, 'chipped:item/' + bid if os.path.exists(im) else models_in(state)[0])
+            item_ref = renamed('chipped:item/' + src_bid, prefix) if os.path.exists(im) else models_in(state)[0]
+            item_model(bid, item_ref)
         standing = None if item else 'chipped:' + bid.replace('wall_torch', 'torch')
         block(bid, template, group, '%s (Chipped %s)' % (base.replace('_', ' ').title(), n), 'chipped', item, standing)
+        if harsh:
+            report.setdefault('chipped_1182_harsh', 0)
+            report['chipped_1182_harsh'] += 1
         report.setdefault('chipped_1182', 0)
         report['chipped_1182'] += 1
 
