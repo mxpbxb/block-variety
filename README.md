@@ -1,12 +1,14 @@
 # Block Variety
 
-A [Horizon](https://playhorizon.dev) port of three decorative block mods in one, and a trash can:
+A [Horizon](https://playhorizon.dev) port of three decorative block mods in one, a trash can and furniture:
 
 - **Chipped** (by Terrarium), from its 1.18.1 jar: its 2,487 block variants, every block but its
   workbenches; and from its 1.18.2 jar, 2,720 more for the vanilla blocks 1.18.1 gave none to.
 - **Chisel** (by the Chisel team): 2,371 of its variants, each a block of its own.
 - **Block Carpentry** (by PianoManu): 37 frames that take on the look of any block put in them.
 - **Trash Cans** (by SuperMartijn642): its Item Trash Can.
+- **MrCrayfish's Furniture Mod: Refurbished** (by MrCrayfish), from its NeoForge 26.2 jar: 443 pieces of
+  its furniture.
 
 Ported with the original creators' permission. Their art and designs are theirs.
 
@@ -120,6 +122,22 @@ A row of nine slots: whatever goes in, from your hand or a hopper, is gone the n
 nothing out. Trash Cans' recipe, with stone, cobblestone (or blackstone or cobbled deepslate) and a
 chest. Its filter, its list of deleted items and the other cans are left out.
 
+## Furniture
+
+443 of Refurbished's blocks, each kind (chairs, tables, sofas, kitchen sinks, fridges, lamps...) a
+chisel group of its own in the Furniture tab. Each is crafted from what Refurbished's workbench takes
+for it, scaled down to one crafting grid, shapeless.
+
+Only these work:
+
+- **Seats**: right-click a chair, stool or sofa with an empty hand to sit on it; sneak to get up.
+- **Sinks**: a kitchen sink or basin fills a bucket or glass bottle with water.
+- **Tables**: a table joins the tables beside it.
+
+The rest are for looks: drawers, fridges, ovens, lamps and the others hold nothing and do
+nothing. Fences, gates, light switches and lamps behave as vanilla's fence, gate, lever and redstone
+lamp. Baths are left out: each is two blocks long.
+
 ## Left out
 
 403 of Chisel's variants: 274 whose textures are not in its jar (Emboss, Indent, Large Ornate and
@@ -134,19 +152,20 @@ Install both:
 | Part | Id | What |
 |---|---|---|
 | Assets (`.hmod`) | `block_variety` | The blocks, items, models, textures, loot, tags and recipes |
-| Native (`.hnmod`) | `block_variety_native` | The chisel, the frames and the trash can |
+| Native (`.hmod`) | `block_variety_native` | The chisel, the frames, the trash can and the furniture's seats, sinks and tables |
 
 ## Building
 
 `gen.py` writes the content mod from the unpacked original jars and vanilla 26.3's data:
 
 ```
-python3 -I gen.py <Chipped 1.18.1 jar> <Chisel jar> <vanilla 26.3 data> content <Block Carpentry jar> <Trash Cans jar> <Chipped 1.18.2 jar> jars/pa1182
+python3 -I gen.py <Chipped 1.18.1 jar> <Chisel jar> <vanilla 26.3 data> content <Block Carpentry jar> <Trash Cans jar> <Chipped 1.18.2 jar> jars/pa1182 <Refurbished jar>
 cd content && cargo horizon-mod build
 cd ../native-sdk && cargo horizon-mod build
 ```
 
-It also writes `native-sdk/src/groups.rs` (the groups, frames and itemless blocks) and `names.rs`.
+It also writes `native-sdk/src/groups.rs` (the groups, frames and itemless blocks), `names.rs` and
+`furniture_ids.rs` (the seats, sinks and tables). `tools/furniture.py` makes the furniture.
 `native-sdk/` is the native part as a Horizon SDK project (its `.horizon/sdk` not in the
 repository); `native/` is the older mixin crate it was ported from. `tools/png.py`
 reads and writes the PNGs it flattens Chisel's layered textures with.
@@ -157,4 +176,6 @@ reads and writes the PNGs it flattens Chisel's layered textures with.
 - Chisel: the Chisel team
 - Block Carpentry: PianoManu
 - Trash Cans: SuperMartijn642
+- MrCrayfish's Furniture Mod: Refurbished: MrCrayfish, used with his permission (its code is MIT;
+  its art, all rights reserved, is his)
 - Horizon port: mxpbxb

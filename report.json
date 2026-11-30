@@ -1,5 +1,5 @@
 {
- "blocks": 7022,
+ "blocks": 7465,
  "chipped_1182": 2249,
  "stonecutting": 0,
  "crafting": 57,
@@ -7,13 +7,14 @@
  "chisel": 2371,
  "frames": 37,
  "itemless": 14,
- "groups": 321,
+ "groups": 365,
  "biggest_group": 199,
  "left_out": {
   "chipped: cut": 99,
   "chisel: model not a plain cube, or a vanilla texture under an overlay": 403,
   "chipped 1.18.2: missing texture": 67,
-  "chipped 1.18.2: cut": 500
+  "chipped 1.18.2: cut": 500,
+  "a bath is two blocks long": 27
  },
  "left_out_list": {
   "chipped: cut": [
@@ -1092,6 +1093,35 @@
    "warped_roots_7 (a small decoration, three quarters cut: 44% like warped_roots_1)",
    "warped_roots_8 (a small decoration, three quarters cut: 59% like warped_roots_1)",
    "warped_roots_9 (a small decoration, three quarters cut: 65% like warped_roots_2)"
+  ],
+  "a bath is two blocks long": [
+   "refurbished_furniture:acacia_bath",
+   "refurbished_furniture:birch_bath",
+   "refurbished_furniture:black_bath",
+   "refurbished_furniture:blue_bath",
+   "refurbished_furniture:brown_bath",
+   "refurbished_furniture:cherry_bath",
+   "refurbished_furniture:crimson_bath",
+   "refurbished_furniture:cyan_bath",
+   "refurbished_furniture:dark_oak_bath",
+   "refurbished_furniture:gray_bath",
+   "refurbished_furniture:green_bath",
+   "refurbished_furniture:jungle_bath",
+   "refurbished_furniture:light_blue_bath",
+   "refurbished_furniture:light_gray_bath",
+   "refurbished_furniture:lime_bath",
+   "refurbished_furniture:magenta_bath",
+   "refurbished_furniture:mangrove_bath",
+   "refurbished_furniture:oak_bath",
+   "refurbished_furniture:orange_bath",
+   "refurbished_furniture:pale_oak_bath",
+   "refurbished_furniture:pink_bath",
+   "refurbished_furniture:purple_bath",
+   "refurbished_furniture:red_bath",
+   "refurbished_furniture:spruce_bath",
+   "refurbished_furniture:warped_bath",
+   "refurbished_furniture:white_bath",
+   "refurbished_furniture:yellow_bath"
   ]
  }
 }

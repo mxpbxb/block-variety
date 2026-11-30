@@ -34,7 +34,7 @@ CHIPPED, CHISEL, VANILLA, OUT = sys.argv[1:5]
 # its blocks of vanilla blocks that Chipped 1.18.1 gave nothing to.
 CHIPPED2 = sys.argv[7] if len(sys.argv) > 7 else None
 PA2 = sys.argv[8] if len(sys.argv) > 8 else None
-VERSION = "0.5.7"
+VERSION = "0.5.8"
 DIRS = ['down', 'up', 'north', 'south', 'west', 'east']
 COLORS = {'black': 'black', 'blue': 'blue', 'brown': 'brown', 'cyan': 'cyan', 'gray': 'gray', 'green': 'green',
           'lightblue': 'light_blue', 'light_blue': 'light_blue', 'lightgray': 'light_gray', 'light_gray': 'light_gray',
@@ -1021,6 +1021,13 @@ missing = [k for k in group_order if not groups[k][0].startswith('minecraft:') a
 assert not missing, missing
 report['crafting'] = len(CRAFTS) + 2
 
+# ---- MrCrayfish's Furniture Mod: Refurbished (by MrCrayfish, used with his permission) -------------
+# Its furniture, each kind a group of its own; see tools/furniture.py.
+RF = sys.argv[9] if len(sys.argv) > 9 else None
+if RF:
+    import furniture  # noqa: E402
+    furniture.build(globals(), RF)
+
 # ---- The groups, for the native part ------------------------------------------------------------
 NATIVE = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'native-sdk/src/groups.rs')
 with open(NATIVE, 'w', newline='\n') as f:
@@ -1059,8 +1066,8 @@ with open(os.path.join(OUT, 'horizon-mod.toml'), 'w', newline='\n') as f:
     f.write('''id = "block_variety"
 name = "Block Variety"
 version = "%s"
-description = "Every block of Chipped (by Terrarium) and Chisel (by the Chisel team), turned into one another with the chisel, and the frames of Block Carpentry (by PianoManu), which take on the look of any block put in them, and the Item Trash Can of Trash Cans (by SuperMartijn642) (needs block_variety_native). No crafting stations: hold blocks in your offhand and use the chisel, or use it on a placed block."
-authors = ["Terrarium (Chipped)", "Chisel team (Chisel)", "PianoManu (Block Carpentry)", "SuperMartijn642 (Trash Cans)", "mxpbxb (Horizon port)"]
+description = "Every block of Chipped (by Terrarium) and Chisel (by the Chisel team), turned into one another with the chisel, and the frames of Block Carpentry (by PianoManu), which take on the look of any block put in them, the Item Trash Can of Trash Cans (by SuperMartijn642), and the furniture of MrCrayfish's Furniture Mod: Refurbished (by MrCrayfish, with his permission), with seats to sit on and sinks that give water (needs block_variety_native). No crafting stations: hold blocks in your offhand and use the chisel, or use it on a placed block."
+authors = ["Terrarium (Chipped)", "Chisel team (Chisel)", "PianoManu (Block Carpentry)", "SuperMartijn642 (Trash Cans)", "MrCrayfish (Furniture Mod: Refurbished)", "mxpbxb (Horizon port)"]
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
