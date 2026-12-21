@@ -16,12 +16,16 @@ Ported with the original creators' permission. Their art and designs are theirs.
 
 There are no Chipped workbenches. The chisel does all of it:
 
-- **Right-click with the chisel**, holding blocks in your other hand: the chisel's screen, every
-  block of their group as icons in a grid that scrolls, with a search (type part of a name). Click
-  one and the whole stack becomes it; right-click and one block does. It stays open, so you can go
-  on, and Enter takes the first block the search shows.
+- **Right-click with the chisel**: its menu, as Chisel's own. Put blocks in its slot (shift-click
+  them in from your inventory) and every block of their group shows beside it, in a grid that
+  scrolls, with a search (click it and type part of a name). Click a block and the stack in the
+  slot becomes it; right-click and one block does; **Ctrl-click** and the stack and every stack of
+  that block in your inventory become it, all at once. What is left in the slot stays in the
+  chisel until you take it out.
 - **Right-click a placed block** with the chisel: it becomes the next block of its group (sneaking,
   the one before), keeping its facing, connections and the rest of its state.
+- **Just Enough Items**: with JEI installed, its Chisel category shows every group, so a block's
+  recipes or uses list every block it chisels into. Without JEI nothing changes.
 
 A group is a vanilla block's family, the vanilla block first (stone, obsidian, the planks, glass,
 torches, lanterns and the rest), or a Chisel block of its own. [Structure Add-on](https://github.com/mxpbxb/structure-addon)'s
