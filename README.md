@@ -86,8 +86,8 @@ and why):
   crafted from eight iron bars around an empty middle (4).
 - The scaffolds are a group of their own: vanilla scaffolding, the transparent one, the factory
   scaffold, the large one and the fifteen metal ones chisel into one another, and into nothing
-  else. No metal's group has its scaffold in it, so cheap scaffolds (8 from iron bars) can't be
-  chiselled into gold or iron blocks. Build Tweaks makes them build sideways, as vanilla
+  else. A metal's blocks still chisel into its scaffold (a gold block into gold scaffolding), one
+  way only, so cheap scaffolds (8 from iron bars) can't be chiselled into gold or iron blocks. Build Tweaks makes them build sideways, as vanilla
   scaffolding does.
 - Copper never ages: it stays the stage it was placed at, and honeycomb doesn't wax a placed block. Every stage chisels
   into every other instead: copper, exposed, weathered and oxidized blocks, cut, chiseled and grates, with
@@ -124,9 +124,14 @@ template's shape and behaviour: a door opens, a fence joins. The recipes are Blo
 
 ## Item Trash Can
 
-A row of nine slots: whatever goes in, from your hand or a hopper, is gone the next tick. It takes
-nothing out. Trash Cans' recipe, with stone, cobblestone (or blackstone or cobbled deepslate) and a
-chest. Its filter, its list of deleted items and the other cans are left out.
+As Trash Cans' own: one slot that everything goes into (hoppers, pipes and shift-clicks from your
+inventory), with a row of nine filter cells above it and a Whitelist/Blacklist switch. Whatever
+passes the filter is gone the next tick; it takes nothing out. Click a filter cell with an item to
+set it (the item stays in your hand) or with an empty hand to clear it. On a blacklist (the
+default; an empty one bins everything) it bins all but the filter's items; on a whitelist, only
+them. Something the filter spares stays in the slot until you take it out. Trash Cans' recipe, with
+stone, cobblestone (or blackstone or cobbled deepslate) and a chest. Its list of deleted items and
+the other cans are left out.
 
 ## Furniture
 

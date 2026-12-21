@@ -7,8 +7,8 @@
 //!   block in your inventory does too.
 //! - Right-click a placed block of a group with the chisel: it becomes the group's next block
 //!   (sneaking, the one before), keeping its facing, connections and the rest of its state.
-//! - The scaffolds are a group of their own, chiselling into one another and nothing else
-//!   (`scaffolds`), so they can't turn iron into gold.
+//! - The scaffolds are a group of their own (`scaffolds`): a metal's blocks chisel into its
+//!   scaffold, but a scaffold only chisels into other scaffolds, so they can't turn iron into gold.
 //! - Copper never ages, and honeycomb doesn't wax it (`copper`); every stage chisels into every other.
 //! - MrCrayfish's Furniture Mod: Refurbished's furniture (`furniture`): its seats are sat on, its sinks
 //!   give water, and its tables join up.
@@ -39,8 +39,7 @@ fn group_of(block: &str) -> Option<&'static [&'static str]> {
     if let Some(g) = scaffolds::group(block) {
         return Some(g);
     }
-    let i = groups::GROUPS.iter().position(|g| g.contains(&block))?;
-    Some(scaffolds::PLAIN[i]).filter(|g| !g.is_empty())
+    groups::GROUPS.iter().copied().find(|g| g.contains(&block))
 }
 
 /// The block after `block` in its group (before it when `back`), round to the start.
@@ -109,8 +108,24 @@ impl BlockEntityPart for Trash {
         event.ticks |= trash::ticks(event.block);
     }
 
-    fn block_entity_tick(&self, _: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        trash::tick(event);
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+        trash::tick(host, event);
+    }
+
+    fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
+        trash::menu_button(host, event);
+    }
+
+    fn screen(&self, _: &dyn Host, event: &mut ScreenEvent<'_>) -> Option<Screen> {
+        trash::screen(event.block)
+    }
+
+    fn screen_draw(&self, host: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
+        trash::draw(host, event.block, event.data, event.draw, event.origin);
+    }
+
+    fn screen_click(&self, _: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32> {
+        trash::click(event.block, event.at)
     }
 }
 
