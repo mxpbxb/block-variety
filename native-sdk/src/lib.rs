@@ -23,6 +23,8 @@ mod furniture;
 mod furniture_ids;
 mod groups;
 mod jei;
+mod loot;
+mod slabs;
 mod names;
 mod scaffolds;
 mod trash;
@@ -173,7 +175,14 @@ fn blink() -> bool {
 
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
+    fn register_block_tint_sources(
+        &self, _: &RegistrationContext, event: &mut RegisterBlockTintSourcesEvent<'_>,
+    ) {
+        event.sources.register(vec![VanillaTint::Grass.into()], vec![slabs::GRASS.into()]);
+    }
+
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        slabs::register(r);
         let frame = r.block_entity_type("frame").blocks(groups::FRAMES).build();
         let trash = r
             .block_entity_type("item_trash_can")
@@ -324,6 +333,10 @@ impl Hooks for Mod {
     }
 
     /// The chisel's groups handed to JEI, when it is installed (`jei`).
+    fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
+        loot::fix_block_loot_conditions(event.id, event.table);
+    }
+
     fn client_setup(&self, host: &mut dyn ClientHost, _: &mut ClientSetupEvent) {
         jei::publish(host);
     }
