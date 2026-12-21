@@ -87,7 +87,8 @@ and why):
 - The scaffolds are a group of their own: vanilla scaffolding, the transparent one, the factory
   scaffold, the large one and the fifteen metal ones chisel into one another, and into nothing
   else. No metal's group has its scaffold in it, so cheap scaffolds (8 from iron bars) can't be
-  chiselled into gold or iron blocks.
+  chiselled into gold or iron blocks. Build Tweaks makes them build sideways, as vanilla
+  scaffolding does.
 - Copper never ages: it stays the stage it was placed at, and honeycomb doesn't wax a placed block. Every stage chisels
   into every other instead: copper, exposed, weathered and oxidized blocks, cut, chiseled and grates, with
   Chipped's and Chisel's copper. Chipped's copper used to be waxed copper; it keeps its ids, so blocks
