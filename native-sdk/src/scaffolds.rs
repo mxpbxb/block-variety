@@ -1,7 +1,8 @@
-//! Every scaffold chisels into every other: vanilla scaffolding, the transparent one, the factory
-//! scaffold, the large one and the fifteen metal ones. Each still chisels into the rest of its own
-//! group too, so the blocks reached from it stay reachable.
-use std::collections::HashMap;
+//! The scaffolds are a chisel group of their own: vanilla scaffolding, the transparent one, the
+//! factory scaffold, the large one and the fifteen metal ones all chisel into one another, and into
+//! nothing else. They used to stay in their own metal's group too, so 8 iron bars made 8 factory
+//! scaffolds, those became gold scaffolds and those became gold blocks, 9 gold ingots each. Now no
+//! group but this one holds a scaffold (`plain`).
 use std::sync::LazyLock;
 
 /// Every scaffold (the vanilla one first).
@@ -27,16 +28,16 @@ pub const SCAFFOLDS: &[&str] = &[
     "block_variety:chisel_metals_uranium_scaffold",
 ];
 
-/// Each scaffold's chisel group: every scaffold, then the rest of its own group.
-pub static GROUPS: LazyLock<HashMap<&'static str, &'static [&'static str]>> = LazyLock::new(|| {
-    SCAFFOLDS
+/// The scaffolds' group, when `block` is a scaffold.
+pub fn group(block: &str) -> Option<&'static [&'static str]> {
+    SCAFFOLDS.contains(&block).then_some(SCAFFOLDS)
+}
+
+/// `groups::GROUPS` with the scaffolds taken out, in the same order.
+pub static PLAIN: LazyLock<Vec<&'static [&'static str]>> = LazyLock::new(|| {
+    crate::groups::GROUPS
         .iter()
-        .map(|&s| {
-            let own = crate::groups::GROUPS.iter().find(|g| g.contains(&s)).copied().unwrap_or(&[]);
-            let mut all: Vec<&'static str> = SCAFFOLDS.to_vec();
-            all.extend(own.iter().copied().filter(|b| !SCAFFOLDS.contains(b)));
-            (s, &*Box::leak(all.into_boxed_slice()))
-        })
+        .map(|g| &*Box::leak(g.iter().copied().filter(|b| !SCAFFOLDS.contains(b)).collect::<Vec<_>>().into_boxed_slice()))
         .collect()
 });
 
@@ -45,13 +46,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_scaffold_chisels_into_every_other() {
+    fn scaffolds_chisel_into_scaffolds_only() {
         for s in SCAFFOLDS {
-            let g = crate::group_of(s).expect("a scaffold is chiselled");
-            assert!(SCAFFOLDS.iter().all(|o| g.contains(o)), "{s}");
+            assert_eq!(crate::group_of(s), Some(SCAFFOLDS), "{s}");
         }
-        let iron = crate::group_of("block_variety:chisel_metals_iron_scaffold").unwrap();
-        assert!(iron.iter().any(|b| b.contains("iron") && !b.contains("scaffold")), "its own metal stays");
-        assert!(crate::entries(iron).len() > SCAFFOLDS.len());
+        for metal in ["minecraft:gold_block", "minecraft:iron_block", "minecraft:copper_block", "block_variety:chisel_metals_tin_machine"] {
+            let g = crate::group_of(metal).expect(metal);
+            assert!(!g.iter().any(|b| SCAFFOLDS.contains(b)), "{metal} reaches a scaffold");
+        }
+        // The rest of a metal's group still chisels as before.
+        assert!(crate::group_of("block_variety:chisel_metals_tin_machine").unwrap().contains(&"block_variety:chisel_metals_tin_bolted"));
     }
 }

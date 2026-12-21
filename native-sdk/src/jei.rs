@@ -20,14 +20,11 @@ pub fn publish(_host: &dyn ClientHost) {
     });
 }
 
-/// Every group the chisel turns, as `group_of` finds them (a scaffold's is `scaffolds`' own), each
-/// once, with its blocks that have an item, and a block it is the group of (a scaffold's group is
-/// its own: it holds its metal's blocks too).
+/// Every group the chisel turns, as `group_of` finds them (the scaffolds' is `scaffolds`' own), each
+/// once, with its blocks that have an item, and a block it is the group of.
 #[cfg(any(feature = "justenoughitems", test))]
 fn groups() -> Vec<(&'static str, Vec<&'static str>)> {
-    let mut keys: Vec<&'static str> = crate::scaffolds::GROUPS.keys().copied().collect();
-    keys.sort_unstable();
-    let blocks = crate::groups::GROUPS.iter().flat_map(|g| g.iter().copied()).chain(keys);
+    let blocks = crate::groups::GROUPS.iter().flat_map(|g| g.iter().copied()).chain(crate::scaffolds::SCAFFOLDS.iter().copied());
     let mut found: Vec<(&'static str, Vec<&'static str>)> = Vec::new();
     let mut seen: Vec<Vec<&'static str>> = Vec::new();
     for block in blocks {

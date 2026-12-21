@@ -84,9 +84,10 @@ and why):
   limit: walk into it, and inside it or on top of it you stay where you are; jump to go up, sneak to go
   down. It needs no support, so it never falls, and breaks at once by hand, as scaffolding does. It is
   crafted from eight iron bars around an empty middle (4).
-- Every scaffold chisels into every other: vanilla scaffolding, the transparent one, the factory
-  scaffold, the large one and the fifteen metal ones (each still chisels into the rest of its own
-  group too). Build Tweaks makes them build sideways, as vanilla scaffolding does.
+- The scaffolds are a group of their own: vanilla scaffolding, the transparent one, the factory
+  scaffold, the large one and the fifteen metal ones chisel into one another, and into nothing
+  else. No metal's group has its scaffold in it, so cheap scaffolds (8 from iron bars) can't be
+  chiselled into gold or iron blocks.
 - Copper never ages: it stays the stage it was placed at, and honeycomb doesn't wax a placed block. Every stage chisels
   into every other instead: copper, exposed, weathered and oxidized blocks, cut, chiseled and grates, with
   Chipped's and Chisel's copper. Chipped's copper used to be waxed copper; it keeps its ids, so blocks

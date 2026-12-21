@@ -7,7 +7,8 @@
 //!   block in your inventory does too.
 //! - Right-click a placed block of a group with the chisel: it becomes the group's next block
 //!   (sneaking, the one before), keeping its facing, connections and the rest of its state.
-//! - Every scaffold chisels into every other (`scaffolds`).
+//! - The scaffolds are a group of their own, chiselling into one another and nothing else
+//!   (`scaffolds`), so they can't turn iron into gold.
 //! - Copper never ages, and honeycomb doesn't wax it (`copper`); every stage chisels into every other.
 //! - MrCrayfish's Furniture Mod: Refurbished's furniture (`furniture`): its seats are sat on, its sinks
 //!   give water, and its tables join up.
@@ -35,10 +36,11 @@ const CLICK: &str = "minecraft:ui.button.click";
 const CHIP: &str = "minecraft:block.stone.hit";
 /// The group `block` is in, if any.
 fn group_of(block: &str) -> Option<&'static [&'static str]> {
-    if let Some(g) = scaffolds::GROUPS.get(block) {
+    if let Some(g) = scaffolds::group(block) {
         return Some(g);
     }
-    groups::GROUPS.iter().copied().find(|g| g.contains(&block))
+    let i = groups::GROUPS.iter().position(|g| g.contains(&block))?;
+    Some(scaffolds::PLAIN[i]).filter(|g| !g.is_empty())
 }
 
 /// The block after `block` in its group (before it when `back`), round to the start.
