@@ -16,14 +16,12 @@ Ported with the original creators' permission. Their art and designs are theirs.
 
 There are no Chipped workbenches. The chisel does all of it:
 
-- **Right-click with the chisel**: its menu, as Chisel's own. Put blocks in its slot (shift-click
+- **Right-click with the chisel**, at the air or at any block: its menu, as Chisel's own. Put blocks in its slot (shift-click
   them in from your inventory) and every block of their group shows beside it, in a grid that
   scrolls, with a search (click it and type part of a name). Click a block and the stack in the
   slot becomes it; right-click and one block does; **Ctrl-click** and the stack and every stack of
   that block in your inventory become it, all at once. What is left in the slot stays in the
   chisel until you take it out.
-- **Right-click a placed block** with the chisel: it becomes the next block of its group (sneaking,
-  the one before), keeping its facing, connections and the rest of its state.
 - **Just Enough Items**: with JEI installed, its Chisel category shows every group, so a block's
   recipes or uses list every block it chisels into. Without JEI nothing changes.
 
