@@ -1,7 +1,8 @@
 """Compressed blocks for Block Variety, after Compressium's list (its art is All Rights Reserved and
 is not used): each block 1x to 9x, nine of one level crafted into one of the next and back.
 
-Textures are made here: the block's Programmer Art texture (from BASE, a folder of 16x16 PNGs named
+Textures are made here: the block's Programmer Art texture (Programmer Art Continuation for netherite,
+copper and cobbled deepslate) (from BASE, a folder of 16x16 PNGs named
 as below; not kept in git), darker each level, with a frame and up to 8 gold pips plus a centre mark
 at 9x, all drawn by this script. Run after gen.py:  python3 compressium.py BASE content
 """
