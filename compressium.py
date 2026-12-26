@@ -4,7 +4,11 @@ is not used): each block 1x to 9x, nine of one level crafted into one of the nex
 Textures are made here: the block's Programmer Art texture (Programmer Art Continuation for netherite,
 copper and cobbled deepslate) (from BASE, a folder of 16x16 PNGs named
 as below; not kept in git), darker each level, with a frame and up to 8 gold pips plus a centre mark
-at 9x, all drawn by this script. Run after gen.py:  python3 compressium.py BASE content
+at 9x, all drawn by this script. Run after gen.py:  python3 compressium.py BASE content [LAYERS]
+
+With LAYERS, a folder of Compressium's layer_1.png to layer_9.png (its black borders, growing each
+level), those are laid over the base instead. They are Compressium's art (All Rights Reserved):
+for a local build only, never a public one without its author's permission.
 """
 import json, os, struct, sys, zlib
 
@@ -113,11 +117,26 @@ def compressed(base, n):
     return px
 
 
+def layered(base, layer):
+    size = len(layer)
+    out = []
+    for y in range(size):
+        row = []
+        for x in range(size):
+            b = base[y * len(base) // size][x * len(base) // size]
+            o = layer[y][x]
+            a = o[3] / 255
+            row.append(tuple(round(b[i] * (1 - a) + o[i] * a) for i in range(3)) + (255,))
+        out.append(row)
+    return out
+
+
 def title(name):
     return " ".join(w.capitalize() for w in name.split("_"))
 
 
-def main(base_dir, content):
+def main(base_dir, content, layers_dir=None):
+    layers = [png_read(os.path.join(layers_dir, f"layer_{n}.png")) for n in range(1, LEVELS + 1)] if layers_dir else None
     def put(rel, obj):
         p = os.path.join(content, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
         json.dump(obj, open(p, "w"), indent=1)
@@ -132,7 +151,7 @@ def main(base_dir, content):
             tab.append(iid)
             tp = os.path.join(content, "assets", NS, "textures", "block", "compressed", f"{name}_{n}.png")
             os.makedirs(os.path.dirname(tp), exist_ok=True)
-            png_write(tp, compressed(base, n))
+            png_write(tp, layered(base, layers[n - 1]) if layers else compressed(base, n))
             put(f"data/{NS}/horizon/block/{k}.json", {"template": block, "item": True})
             put(f"assets/{NS}/blockstates/{k}.json", {"variants": {"": {"model": f"{NS}:block/{k}"}}})
             put(f"assets/{NS}/models/block/{k}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/compressed/{name}_{n}"}})
@@ -150,4 +169,4 @@ def main(base_dir, content):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
