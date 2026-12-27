@@ -7,8 +7,8 @@ as below; not kept in git), darker each level, with a frame and up to 8 gold pip
 at 9x, all drawn by this script. Run after gen.py:  python3 compressium.py BASE content [LAYERS]
 
 With LAYERS, a folder of Compressium's layer_1.png to layer_9.png (its black borders, growing each
-level), those are laid over the base instead. They are Compressium's art (All Rights Reserved):
-for a local build only, never a public one without its author's permission.
+level; kept in compressium-layers/), those are laid over the base instead. They are Compressium's
+art (All Rights Reserved), used with its author's permission.
 """
 import json, os, struct, sys, zlib
 
