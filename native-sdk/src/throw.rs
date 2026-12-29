@@ -104,6 +104,16 @@ fn carried(host: &mut dyn ServerHost, player: PlayerRef, item: &str) -> u32 {
     n
 }
 
+/// `show`, for the player's backed menu `window`.
+pub(crate) fn show_again(host: &mut dyn ServerHost, player: PlayerRef, window: i32) {
+    let backed = BACKED.lock().ok().and_then(|b| b.get(&player.uuid()).cloned());
+    if let Some((w, places)) = backed
+        && w == window
+    {
+        show(host, player, window, places);
+    }
+}
+
 /// The whole menu and the held stack sent again. The game sends them when a menu's backing gets
 /// shorter, so the last slot is let go and taken back at once.
 fn show(host: &mut dyn ServerHost, player: PlayerRef, window: i32, places: Vec<MenuSlotPlace>) {
