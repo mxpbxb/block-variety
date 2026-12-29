@@ -97,7 +97,9 @@ pub fn open(host: &mut dyn ServerHost, player: PlayerRef) -> Result<(), String> 
         Ok(None) => return Err("another mod stopped the menu".into()),
         Err(e) => return Err(format!("the server refused to open it ({e:?})")),
     };
-    if let Err(e) = player.back_mod_menu_slots(host, window, vec![MenuSlotPlace::HeldItem { hand: Hand::Main, slot: 0 }]) {
+    let places = vec![MenuSlotPlace::HeldItem { hand: Hand::Main, slot: 0 }];
+    crate::throw::backed(uuid, window, places.clone());
+    if let Err(e) = player.back_mod_menu_slots(host, window, places) {
         host.close_menu(uuid);
         return Err(format!("the chisel's slot could not join the menu ({e:?})"));
     }
